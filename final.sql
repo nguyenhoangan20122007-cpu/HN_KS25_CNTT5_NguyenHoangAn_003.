@@ -260,7 +260,6 @@ END $$
 
 DELIMITER ;
 
-
 -- PHẦN 6 : STORED PROCEDURE 
 -- câu 1 : Viết Procedure sp_get_room_status nhận vào room_id
 DELIMITER $$
@@ -292,45 +291,7 @@ END $$
 
 DELIMITER ;
 
-
--- câu 2 : Viết Procedure sp_cancel_booking xử lý hủy đặt phòng an toàn 
-DELIMITER $$
-
-CREATE PROCEDURE sp_cancel_booking (
-    IN p_booking_id INT
-)
-BEGIN
-
-    DECLARE v_room_id INT;
-
-    DECLARE EXIT HANDLER FOR SQLEXCEPTION
-    BEGIN
-        ROLLBACK;
-    END;
-
-    START TRANSACTION;
-
-    SELECT room_id
-    INTO v_room_id
-    FROM Bookings
-    WHERE booking_id = p_booking_id;
-
-    UPDATE Bookings
-    SET booking_status = 'Cancelled'
-    WHERE booking_id = p_booking_id;
-
-    UPDATE Rooms
-    SET room_status = 'Available'
-    WHERE room_id = v_room_id;
-
-    INSERT INTO Room_Log (room_id, action_type, change_note,logged_at)
-    VALUES (v_room_id, 'Cancelled', 'Booking Cancelled',NOW());
-
-    COMMIT;
-
-END $$
-
-DELIMITER ;
+-- test 
 
 CALL sp_get_room_status(1);
 
